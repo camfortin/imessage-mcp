@@ -6,3 +6,7 @@ build/
 dist/
 .DS_Store
 .pytest_cache/
+
+# User-specific resolved contacts — regenerate with scripts/resolve_top_contacts.py
+data/contacts.json
+

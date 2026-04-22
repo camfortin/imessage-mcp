@@ -5,7 +5,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from . import db, send
+from . import contacts, db, send
 
 mcp = FastMCP("imessage")
 
@@ -62,6 +62,23 @@ def search_imessages(
 def get_my_info() -> dict[str, Any]:
     """Return self-handles and chat.db metadata for sanity checks."""
     return db.get_my_info()
+
+
+@mcp.tool()
+def resolve_contact(
+    name: str | None = None, handle: str | None = None
+) -> dict[str, Any]:
+    """Resolve an iMessage handle to a name, or a name to handles.
+
+    Provide either `handle` (phone like +15551234567 or email) or `name`.
+    Checks a local JSON cache first, then falls back to the macOS AddressBook
+    SQLite. New hits are written back to the cache for future sessions.
+    """
+    if handle:
+        return contacts.resolve_handle(handle)
+    if name:
+        return {"name": name, "matches": contacts.resolve_name(name)}
+    raise ValueError("Provide 'name' or 'handle'")
 
 
 def main() -> None:
