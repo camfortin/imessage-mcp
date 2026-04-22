@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imessage-mcp"
+version = "0.1.0"
+description = "Local MCP server for reading iMessage chat.db and sending messages via Messages.app"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "chamberlainfortin" }]
+dependencies = [
+    "mcp>=1.0.0",
+]
+
+[project.scripts]
+imessage-mcp = "imessage_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
