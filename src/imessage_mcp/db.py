@@ -203,7 +203,14 @@ def get_chat_messages(
                     "message_id": r["message_id"],
                     "date": apple_ts_to_iso(r["date"]),
                     "is_from_me": bool(r["is_from_me"]),
-                    "sender": None if r["is_from_me"] else r["sender_handle"],
+                    # `sender` used to be None on outgoing messages, which reads
+                    # as "unknown" and invited callers to fall back to the
+                    # thread's handle — i.e. attribute Cam's own words to the
+                    # other person. Say it explicitly instead.
+                    "direction": "outgoing" if r["is_from_me"] else "incoming",
+                    "sender": "me" if r["is_from_me"] else r["sender_handle"],
+                    "sender_label": "Cam (me)" if r["is_from_me"] else (r["sender_handle"] or "them"),
+                    "counterparty": r["sender_handle"],
                     "body": _extract_text(r),
                     "attachments": attachments,
                 }
@@ -269,7 +276,12 @@ def search_imessages(
                 "chat_id": r["chat_id"],
                 "date": apple_ts_to_iso(r["date"]),
                 "is_from_me": bool(r["is_from_me"]),
-                "sender": None if r["is_from_me"] else r["sender_handle"],
+                # See get_chat_messages — never hand back a null sender for
+                # Cam's own messages.
+                "direction": "outgoing" if r["is_from_me"] else "incoming",
+                "sender": "me" if r["is_from_me"] else r["sender_handle"],
+                "sender_label": "Cam (me)" if r["is_from_me"] else (r["sender_handle"] or "them"),
+                "counterparty": r["sender_handle"],
                 "body": _extract_text(r),
                 "chat_name": r["chat_name"],
             }
